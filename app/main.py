@@ -9,6 +9,7 @@ from app.storage import get_store
 class WishCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     description: str = ""
+    priority: int = Field(default=3, ge=1, le=5)
 
 
 class Wish(WishCreate):
