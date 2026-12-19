@@ -1,0 +1,17 @@
+# Render Blueprint：用設定檔描述要建立哪些雲端資源
+# 和第 6.3、6.4 節在後台手動點選建立的東西一模一樣
+services:
+  - type: web
+    name: wishlist-api
+    runtime: docker          # 用 repo 裡的 Dockerfile 建置
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wishlist-db
+          property: connectionString
+
+databases:
+  - name: wishlist-db
+    plan: free
