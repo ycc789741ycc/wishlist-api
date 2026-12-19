@@ -1,0 +1,57 @@
+# CI：每次 push 到 main 或開 PR，GitHub 會開一台乾淨的機器跑下面的步驟
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: 測試 (${{ matrix.storage }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        storage: [memory, postgres]      # 記憶體版、資料庫版各測一次
+
+    services:
+      postgres:                          # 測試用的臨時資料庫，跑完就丟掉
+        image: postgres:16
+        env:
+          POSTGRES_USER: wish
+          POSTGRES_PASSWORD: wish
+          POSTGRES_DB: wishlist
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wish -d wishlist"
+          --health-interval 2s
+          --health-retries 15
+
+    env:
+      DATABASE_URL: ${{ matrix.storage == 'postgres' && 'postgresql://wish:wish@localhost:5432/wishlist' || '' }}
+
+    steps:
+      - name: 取得程式碼
+        uses: actions/checkout@v4
+
+      - name: 安裝 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements-dev.txt
+
+      - name: 執行測試
+        run: pytest -v
+
+  docker:
+    name: 建置 Docker 映像檔
+    runs-on: ubuntu-latest
+    needs: test                          # 測試全部通過才會執行
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker build
+        run: docker build -t wishlist-api .
