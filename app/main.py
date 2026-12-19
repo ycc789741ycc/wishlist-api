@@ -1,11 +1,11 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI(title="功能許願池")
 
 
 class WishCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=100)
     description: str = ""
 
 
