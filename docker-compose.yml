@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: wish
+      POSTGRES_PASSWORD: wish
+      POSTGRES_DB: wishlist
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wish -d wishlist"]
+      interval: 2s
+      retries: 15
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://wish:wish@db:5432/wishlist
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
