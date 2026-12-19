@@ -35,6 +35,7 @@ def create_wish(data: WishCreate) -> Wish:
     return wish
 
 
+
 @app.post("/wishes/{wish_id}/vote")
 def vote(wish_id: int) -> Wish:
     for wish in wishes:
