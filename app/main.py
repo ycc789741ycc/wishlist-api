@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="功能許願池")
@@ -24,7 +24,8 @@ def home():
 
 @app.get("/wishes")
 def list_wishes() -> list[Wish]:
-    return wishes
+    # 票數多的在前；票數一樣時，先許願的在前
+    return sorted(wishes, key=lambda w: (-w.votes, w.id))
 
 
 @app.post("/wishes", status_code=201)
@@ -32,3 +33,12 @@ def create_wish(data: WishCreate) -> Wish:
     wish = Wish(id=len(wishes) + 1, **data.model_dump())
     wishes.append(wish)
     return wish
+
+
+@app.post("/wishes/{wish_id}/vote")
+def vote(wish_id: int) -> Wish:
+    for wish in wishes:
+        if wish.id == wish_id:
+            wish.votes += 1
+            return wish
+    raise HTTPException(status_code=404, detail="找不到這個許願")
