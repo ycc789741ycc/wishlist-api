@@ -32,13 +32,13 @@ def run_migrations(url: str) -> list[str]:
         for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
             if path.name in done:
                 continue
-            print(f"[migrate] 套用 {path.name}")
+            print(f"[migrate] 套用 {path.name}", flush=True)
             conn.execute(path.read_text(encoding="utf-8"))
             conn.execute("INSERT INTO schema_migrations (version) VALUES (%s)", (path.name,))
             applied_now.append(path.name)
 
     if not applied_now:
-        print("[migrate] 資料庫已是最新狀態")
+        print("[migrate] 資料庫已是最新狀態", flush=True)
     return applied_now
 
 

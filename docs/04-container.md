@@ -237,6 +237,8 @@ git add .
 git commit -m "新增 Dockerfile"
 ```
 
+> ▶️ **執行結果**：`docker build -t wishlist-api .` 成功，`docker run --rm -p 8000:8000 wishlist-api` 後，`curl localhost:8000/health` 回傳 `{"status":"ok","storage":"memory"}`。
+
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/4.1 -- Dockerfile .dockerignore`
 
 ## 4.4 步驟 4.2：docker compose，一次啟動全部
@@ -432,6 +434,8 @@ git push -u origin feature/docker
 ```
 
 到 GitHub 開 PR → merge → `git switch main && git pull`
+
+> ▶️ **執行結果**：`docker compose up --build` 後，log 出現 `[migrate] 套用 001_create_wishes.sql` 和 `002_add_priority.sql`；`/health` 顯示 `"storage": "postgres"`；`docker compose down` 再 `up`，資料還在。
 
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/4.2 -- docker-compose.yml`
 

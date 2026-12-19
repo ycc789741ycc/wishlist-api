@@ -146,6 +146,31 @@ CREATE TABLE wishes (
 - 套用過的會記錄在 `schema_migrations` 資料表，**不會重複執行**
 - 規則：要改資料庫結構時，**新增**一個編號更大的檔案，**不要改舊的**
 
+### 手動執行一次
+
+工具也可以單獨執行。告訴它資料庫在哪裡，然後執行：
+
+```bash
+export DATABASE_URL=postgresql://wish:wish@localhost:5432/wishlist
+python -m app.migrate
+```
+
+```
+[migrate] 套用 001_create_wishes.sql
+```
+
+再執行一次，這次會顯示 `[migrate] 資料庫已是最新狀態`，因為套用過的不會重複執行。
+
+進資料庫確認：
+
+```bash
+docker exec -it wishlist-db psql -U wish -d wishlist -c '\dt'
+```
+
+可以看到 `wishes` 和 `schema_migrations` 兩張表。
+
+> ▶️ **執行結果**：`python -m app.migrate` 第一次顯示 `套用 001_create_wishes.sql`，第二次顯示 `資料庫已是最新狀態`；`\dt` 列出 `wishes` 和 `schema_migrations`。API 的部分還沒動，`uvicorn app.main:app --reload` 照樣可以跑（資料仍存在記憶體）。
+
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/3.2 -- app/migrations`
 
 ## 3.5 步驟 3.3：把 API 接上資料庫
@@ -241,14 +266,17 @@ def vote(wish_id: int) -> Wish:
 ### 先不接資料庫，跑跑看
 
 ```bash
+unset DATABASE_URL
 uvicorn app.main:app --reload
 ```
+
+（`unset` 是把 3.4 設定的環境變數拿掉）
 
 打開 `/health`，會看到 `"storage": "memory"`。到 `/docs` 試試新增、投票，功能都跟以前一樣。
 
 ### 接上資料庫
 
-按 `Ctrl + C` 停止，告訴程式資料庫在哪裡，再啟動：
+按 `Ctrl + C` 停止，告訴程式資料庫在哪裡，再啟動（如果是同一個終端機，3.4 已經 `export` 過，再打一次也沒關係）：
 
 ```bash
 export DATABASE_URL=postgresql://wish:wish@localhost:5432/wishlist
@@ -260,10 +288,10 @@ uvicorn app.main:app --reload
 啟動時注意終端機，會看到：
 
 ```
-[migrate] 套用 001_create_wishes.sql
+[migrate] 資料庫已是最新狀態
 ```
 
-你寫的 migration 被執行了。
+因為 3.4 已經手動套用過 001 了。從現在開始，**每次服務啟動都會自動檢查並套用新的 migration**，不用再手動執行。
 
 > 🧠 **環境變數（environment variable）** 是「不寫在程式碼裡，從外面告訴程式」的設定。同一份程式碼，在開發環境連開發資料庫、在正式環境連正式資料庫，只要換環境變數就好。密碼這類敏感資訊也絕對不該寫在程式碼裡。
 
@@ -295,6 +323,8 @@ SELECT * FROM schema_migrations;
 git add .
 git commit -m "API 改用資料庫存資料"
 ```
+
+> ▶️ **執行結果**：`/health` 顯示 `"storage": "postgres"`；新增許願後重啟 uvicorn，資料還在。
 
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/3.3 -- app`
 
@@ -334,6 +364,8 @@ class WishCreate(BaseModel):
 4. 列出許願，**之前的舊許願也自動有了 `priority: 3`**，這就是 `DEFAULT 3` 的作用
 
 > 🧠 **PM 視角**：這次只改了兩個地方，因為同事的 storage 模組寫得很通用。但真實專案裡，「加一個欄位」通常還要改：前端畫面、API 文件、測試、資料分析的報表、舊資料要不要補值…。下次聽到工程師說「這個沒有看起來那麼簡單」，你就知道為什麼了。另外，**「沒填的話是多少」、「可以是空的嗎」這些其實都是需求問題**，PM 應該事先想好。
+
+> ▶️ **執行結果**：終端機出現 `[migrate] 套用 002_add_priority.sql`；`"priority": 5` 可以新增，`"priority": 9` 得到 `422`；舊的許願自動有 `priority: 3`。
 
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/3.5 -- app`
 

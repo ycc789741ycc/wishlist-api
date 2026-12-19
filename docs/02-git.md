@@ -143,6 +143,8 @@ git pull
 git log --oneline
 ```
 
+> ▶️ **執行結果**：`git log --oneline` 最上面是 merge 的紀錄和你的兩個 commit；GitHub 上 `main` 分支看得到 `app/main.py`。`uvicorn app.main:app --reload` 照樣可以跑。
+
 ## 2.6 衝突（Conflict）練習
 
 **情境**：你和同事同時改了同一個檔案的同一行，Git 不知道要聽誰的，就會產生衝突。

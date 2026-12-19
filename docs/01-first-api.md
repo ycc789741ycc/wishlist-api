@@ -85,6 +85,8 @@ uvicorn app.main:app --reload
 
 > 💡 在很多團隊裡，PM、前端、QA 都靠這種頁面了解後端提供了哪些功能。
 
+> ▶️ **執行結果**：`uvicorn app.main:app --reload` 啟動後，首頁顯示 `{"message":"歡迎來到功能許願池！"}`，`/docs` 頁面有 1 個端點（`GET /`）。
+
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/1.1 -- app/main.py`
 
 ## 1.3 步驟 1.2：新增與列出許願
@@ -155,6 +157,8 @@ def create_wish(data: WishCreate) -> Wish:
 2. 再新增 2～3 個（例如「匯出 Excel」、「推播通知」）
 3. 用 `GET /wishes` 列出來
 
+> ▶️ **執行結果**：`/docs` 有 3 個端點。`POST /wishes` 回 `201` 並拿到 `id`；`GET /wishes` 列出剛剛新增的所有許願。
+
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/1.2 -- app/main.py`
 
 ## 1.4 步驟 1.3：用 PM 的眼光測試
@@ -195,6 +199,8 @@ class WishCreate(BaseModel):
 | 500 Internal Server Error | 伺服器自己出錯了 | 程式有 bug |
 
 > 🧠 **PM 小技巧**：4xx 開頭通常是「呼叫的人送錯了」，5xx 開頭是「後端壞了」。回報問題時附上狀態碼，工程師會很感謝你。
+
+> ▶️ **執行結果**：`POST /wishes` 送 `"title": ""` 得到 `422`，送正常的標題仍然是 `201`。
 
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/1.3 -- app/main.py`
 
@@ -239,6 +245,8 @@ def list_wishes() -> list[Wish]:
 
 1. 對某個許願投幾票，列出來看順序有沒有變
 2. 對 id `999` 投票，看到 404
+
+> ▶️ **執行結果**：`/docs` 有 4 個端點。投票後 `GET /wishes` 的順序會改變，票數多的在前；對 id `999` 投票得到 `404`。
 
 > 🆘 **卡住了？** `git fetch origin && git checkout origin/step/1.4 -- app/main.py`
 
