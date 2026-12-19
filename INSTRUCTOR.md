@@ -94,7 +94,23 @@
 
 每個指令前都要先 `git fetch origin`。前提是學員建立 repo 時有勾選 **Include all branches**。
 
-> 修改講義後，用 `course-src/build_steps.sh` 重新產生所有 step 分支，再 `git push origin --all --force`。
+### 每一步都有可以執行的結果
+
+講義每一步結尾都有「執行結果」區塊，寫明要執行的指令和應該看到的畫面。學員做完一步，先對照執行結果，確認跑得起來再往下。
+
+每個 step 分支都經過實際執行驗證（用 uvicorn 啟動、打 API、docker build/run、docker compose、pytest），結果和講義的「執行結果」一致。
+
+### 修改講義或程式後
+
+```bash
+cd course-src
+./build_steps.sh            # 依 steps/ 重新產生所有 step 分支
+python3 verify_steps.py     # 實際執行每個 step 分支，確認每一步都跑得起來
+cd ../wishlist-api
+git push origin --all --force
+```
+
+`course-src/`（step 檔案與腳本）不在這個 repo 裡，只在講師的電腦上。
 
 ## 引導「錯誤驅動」的方式（第 4 章）
 
