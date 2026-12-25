@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi import FastAPI, HTTPException
+from app.storage import get_store
 from pydantic import BaseModel
 
 app = FastAPI(title="功能許願池")
+storage = get_store()
 
 
 class WishCreate(BaseModel):
@@ -15,7 +17,7 @@ class Wish(WishCreate):
     votes: int = 0
 
 
-wishes: list[Wish] = []
+# wishes: list[Wish] = []
 
 
 @app.get("/")
@@ -25,30 +27,28 @@ def home():
 
 @app.get("/wishes")
 def list_wishes() -> list[Wish]:
-    return wishes
+    return [Wish(**wish) for wish in storage.list()]
 
 
 @app.post("/wishes", status_code=201)
 def create_wish(data: WishCreate) -> Wish:
-    wish = Wish(id=len(wishes) + 1, **data.model_dump())
-    wishes.append(wish)
+    wish = Wish(**storage.add(data.model_dump()))
     return wish
-
 
 
 @app.post("/wishes/{wish_id}/vote")
 def vote(wish_id: int) -> Wish:
-    for wish in wishes:
-        if wish.id == wish_id:
-            wish.votes += 1
-            return wish
-    raise HTTPException(status_code=404, detail="找不到這個許願")
+    # 交給 storage 真的把票數加上去；找不到時回傳 None
+    wish = storage.vote(wish_id)
+    if wish is None:
+        raise HTTPException(status_code=404, detail="找不到這個許願")
+    return Wish(**wish)
 
 
 @app.delete("/wishes/{wish_id}")
 def delete_wish(wish_id: int) -> Wish:
-    for wish in wishes:
-        if wish.id == wish_id:
-            wishes.remove(wish)
-            return wish
-    raise HTTPException(status_code=404, detail="找不到這個許願")
+    # storage.delete() 只回傳成功與否，所以要先讀出來才能回傳被刪掉的那筆
+    row = next((row for row in storage.list() if row["id"] == wish_id), None)
+    if row is None or not storage.delete(wish_id):
+        raise HTTPException(status_code=404, detail="找不到這個許願")
+    return Wish(**row)

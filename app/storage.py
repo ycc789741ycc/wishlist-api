@@ -104,5 +104,7 @@ class PostgresStore:
 def get_store():
     url = os.getenv("DATABASE_URL")
     if url:
+        print(f"Using PostgreSQL")
         return PostgresStore(url)
+    print(f"Using Memory")
     return MemoryStore()
